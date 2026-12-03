@@ -188,6 +188,8 @@ Affiliate Sites
 - AI Trading Benchmark: https://soundcarewa.com/AI_Trading_benchmarking.html
 - SoundCareMatch: https://soundcarewa.com/soundcarematch/
 - SoundCare Construction: https://soundcare-construction.apps.grok.bot/
+- RightlyDividingKJV: https://henrynkoh.github.io/rd/
+- AI Agent Success Stories: https://henrynkoh.github.io/AIagents_starstory/
 © 2026 SoundCare LLC. All Rights Reserved. Executive Office: 12924 SE 301st ST, Auburn, WA 98092.
 
 ## About — https://soundcarewa.com/about.html
