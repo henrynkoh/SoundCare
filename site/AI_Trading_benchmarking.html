@@ -283,11 +283,13 @@
           </div>
 
           <!-- Real-time Direct Link to eliminate 15-min delayed feed -->
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
             <div class="flex items-center gap-1.5 text-xs font-mono">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
               <span class="text-gray-300">현재가:</span>
               <span class="text-emerald-400 font-bold" id="livePriceTicker">$151.54</span>
+              <input id="syncPriceInput" type="number" step="0.01" placeholder="122.80" onkeydown="if(event.key==='Enter') syncAllPricesFromInput()" class="w-20 px-1.5 py-0.5 rounded bg-gray-900 border border-gray-700 text-emerald-300 text-[11px] font-mono focus:outline-none focus:border-emerald-400" title="차트 현재가 입력 시 전체 $ 금액 동기화" />
+              <button onclick="syncAllPricesFromInput()" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold transition">동기화</button>
             </div>
             <a id="directChartLink" href="https://www.tradingview.com/chart/?symbol=NASDAQ%3ANVDA" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold hover:bg-emerald-500/25 transition flex items-center gap-1">
               <span>🚀 0초 실시간 차트 열기 ↗</span>
@@ -797,11 +799,12 @@
               🏆
             </div>
             <div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <h3 class="text-xs font-bold text-white tracking-wide">Top 3 AI Agent Trading Benchmarking</h3>
                 <span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-mono text-[9px] font-bold border border-amber-500/30">PRO EDITION</span>
+                <span id="benchActiveTargetBadge" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px] font-bold border border-cyan-500/40">타겟: NVDA ($151.54)</span>
               </div>
-              <p class="text-[10px] text-gray-400">알파카(현행) vs IBKR(기관급) vs 슈왑(리테일) 알고리즘 & 성능 분석</p>
+              <p id="benchTargetSubtitle" class="text-[10px] text-gray-400">선택된 타겟에 대한 3사 개별 알고리즘 기반 체결 엔진 비교 추천 (승인 전 최종 검증)</p>
             </div>
           </div>
 
@@ -813,6 +816,49 @@
           >
             <span>⚡ 3사 체결 비교 시뮬레이션</span>
           </button>
+        </div>
+
+        <!-- 🎯 NEW: Pre-Approval Comparative Execution Engine Recommendation Banner -->
+        <div id="benchPreApprovalBox" class="bg-gradient-to-r from-gray-900 via-gray-900/95 to-emerald-950/30 rounded-xl p-3 border border-cyan-500/30 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs">🧭</span>
+              <span class="text-[11px] font-bold text-white">승인 전 Execution Engine 최종 비교 추천:</span>
+              <span id="benchTopEnginePick" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/40">🏆 1순위 추천: Alpaca AI Swarm (96점)</span>
+            </div>
+            <span id="benchTargetVolatilityTag" class="text-[9px] font-mono px-2 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700">유동성: 최상 | 슬리피지 위험: 낮음</span>
+          </div>
+          <p id="benchTopEngineRationale" class="text-[10px] text-gray-300 leading-relaxed">
+            <b class="text-emerald-300">NVDA ($151.54)</b>는 호가 뎁스가 두껍고 5분봉 ORB 돌파 탄력이 강해, <b class="text-white">&lt;15ms 초저지연 OCO 브래킷</b>과 <b class="text-white">모바일 Slack 1탭 승인</b>이 결합된 <b class="text-emerald-300">Alpaca AI Swarm</b>이 가장 높은 기대수익과 체결 효율을 보입니다.
+          </p>
+
+          <!-- Compact 3-Engine Pre-Approval Comparison Strip -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1 text-[10px]">
+            <div class="bg-gray-950/80 rounded-lg p-2 border border-emerald-500/30">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-emerald-300">🦙 Alpaca AI</span>
+                <span id="compAlpacaScore" class="font-mono font-bold text-emerald-400">96/100</span>
+              </div>
+              <div id="compAlpacaAction" class="text-white font-semibold">즉시 OCO 스나이핑</div>
+              <div id="compAlpacaMeta" class="text-[9px] text-gray-400 font-mono mt-0.5">지연 12ms | 슬리피지 0.02%</div>
+            </div>
+            <div class="bg-gray-950/80 rounded-lg p-2 border border-cyan-500/30">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-cyan-300">🌐 IBKR Quant</span>
+                <span id="compIbkrScore" class="font-mono font-bold text-cyan-400">92/100</span>
+              </div>
+              <div id="compIbkrAction" class="text-white font-semibold">다크풀 TWAP 분할</div>
+              <div id="compIbkrMeta" class="text-[9px] text-gray-400 font-mono mt-0.5">지연 22ms | 슬리피지 0.01%</div>
+            </div>
+            <div class="bg-gray-950/80 rounded-lg p-2 border border-amber-500/30">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-amber-300">📈 Schwab TOS</span>
+                <span id="compSchwabScore" class="font-mono font-bold text-amber-400">79/100</span>
+              </div>
+              <div id="compSchwabAction" class="text-white font-semibold">Level 2 지지 확인</div>
+              <div id="compSchwabMeta" class="text-[9px] text-gray-400 font-mono mt-0.5">지연 190ms | 슬리피지 0.09%</div>
+            </div>
+          </div>
         </div>
 
         <!-- Tab Selector Pills -->
@@ -832,118 +878,169 @@
         <div id="benchTabCards" class="space-y-2.5 text-xs">
           
           <!-- Player 1: Alpaca AI Autonomous Swarm -->
-          <div class="bg-gray-900/80 rounded-xl p-3 border-l-4 border-emerald-500 border-t border-r border-b border-gray-800 space-y-1.5">
-            <div class="flex items-center justify-between">
+          <div class="bg-gray-900/80 rounded-xl p-3 border-l-4 border-emerald-500 border-t border-r border-b border-gray-800 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1">
               <div class="flex items-center gap-2">
                 <span class="text-base">🦙</span>
                 <div>
-                  <div class="font-bold text-white text-[11px] flex items-center gap-1.5">
+                  <div class="font-bold text-white text-[11px] flex items-center gap-1.5 flex-wrap">
                     <span>Alpaca AI Autonomous Swarm</span>
-                    <span class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">현재 가동 중 (Active)</span>
+                    <span id="benchAlpacaBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">추천 1순위 🏆 (96점)</span>
                   </div>
-                  <div class="text-[9px] text-gray-400">0초 실시간 API 기반 모바일 Slack HITL(Human-in-the-Loop) 자율매매</div>
+                  <div class="text-[9px] text-gray-400">자체 알고리즘: 10인 AI 합의(Consensus) + 5분봉 ORB 돌파 + OCO 브래킷 스나이핑</div>
                 </div>
               </div>
               <div class="text-right font-mono">
-                <div class="text-emerald-400 font-bold text-xs">CAGR +38.4%</div>
-                <div class="text-[9px] text-gray-400">MDD -4.8% | 승률 68.2% | 샤프 2.35</div>
+                <div id="benchAlpacaMetricTop" class="text-emerald-400 font-bold text-xs">판정: STRONG BUY (88%)</div>
+                <div id="benchAlpacaMetricSub" class="text-[9px] text-gray-400">지연 12ms | 슬리피지 0.02%</div>
               </div>
             </div>
 
-            <!-- Algorithm & Pros/Cons -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 pt-1 text-[10px]">
-              <div class="bg-gray-950/70 p-2 rounded-lg border border-gray-800/80">
-                <div class="text-emerald-300 font-bold mb-0.5 flex items-center gap-1">
-                  <span>⚙️ 핵심 알고리즘:</span>
-                </div>
-                <p class="text-gray-300 leading-tight">10인 AI 에이전트 다수결 합의(Consensus Engine) + 5분봉 ORB 돌파 + OCO 브래킷 스나이핑</p>
+            <!-- Slack-Style Order Proposal Box for Alpaca -->
+            <div class="bg-[#181b20] border border-emerald-500/30 rounded-xl p-2.5 space-y-2 text-[10px]">
+              <div class="flex items-center justify-between border-b border-gray-800 pb-1">
+                <span id="benchAlpacaProposalTitle" class="font-bold text-emerald-300">📋 NVDA 주문 제안서 (Alpaca 알고리즘 산출)</span>
+                <span class="text-[9px] font-mono text-gray-400">10-Agent ORB</span>
               </div>
-              <div class="bg-gray-950/70 p-2 rounded-lg border border-gray-800/80">
-                <div class="text-cyan-300 font-bold mb-0.5 flex items-center gap-1">
-                  <span>⚖️ 장단점 (Pros & Cons):</span>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-2 font-mono">
+                <div>
+                  <div class="text-[9px] text-gray-400">진입 예정가</div>
+                  <div id="benchAlpacaEntry" class="text-white font-bold text-xs">$151.54</div>
                 </div>
-                <p class="text-gray-300 leading-tight">
-                  <span class="text-emerald-400 font-semibold">[장점]</span> &lt;15ms 초저지연 REST/WS, 소수점 매수, 슬랙 웹훅 최적화<br/>
-                  <span class="text-rose-400 font-semibold">[단점]</span> 미국 주식/코인 한정, 기관용 다크풀 라우팅 부재로 슬리피지 주의
-                </p>
+                <div>
+                  <div class="text-[9px] text-gray-400">추천 수량 / 총액</div>
+                  <div id="benchAlpacaQty" class="text-white font-bold text-xs">8주 (~$1,212)</div>
+                </div>
+                <div>
+                  <div class="text-[9px] text-gray-400">🪂 손절가 (SL)</div>
+                  <div id="benchAlpacaSL" class="text-rose-400 font-bold text-xs">$149.27 (-1.5%)</div>
+                </div>
+                <div>
+                  <div class="text-[9px] text-gray-400">🎈 목표가 (TP)</div>
+                  <div id="benchAlpacaTP" class="text-emerald-400 font-bold text-xs">$156.84 (+3.5%)</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 pt-1 border-t border-gray-800/80">
+                <div>
+                  <div class="text-emerald-400 font-bold">🟢 매수 핵심 요인 (Consensus):</div>
+                  <div id="benchAlpacaBull" class="text-gray-300 leading-tight">• 거래량 3.4배 폭발 + 5분봉 VWAP 돌파 지지</div>
+                </div>
+                <div>
+                  <div class="text-rose-400 font-bold">🔴 리스크 검증 (OCO):</div>
+                  <div id="benchAlpacaRisk" class="text-gray-300 leading-tight">• $155 저항선 고려 ➔ 1:2.5 손익비 OCO 브래킷 엄격 적용</div>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- Player 2: IBKR Quant AI Engine (Interactive Brokers) -->
-          <div class="bg-gray-900/80 rounded-xl p-3 border-l-4 border-cyan-500 border-t border-r border-b border-gray-800 space-y-1.5">
-            <div class="flex items-center justify-between">
+          <div class="bg-gray-900/80 rounded-xl p-3 border-l-4 border-cyan-500 border-t border-r border-b border-gray-800 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1">
               <div class="flex items-center gap-2">
                 <span class="text-base">🌐</span>
                 <div>
-                  <div class="font-bold text-white text-[11px] flex items-center gap-1.5">
+                  <div class="font-bold text-white text-[11px] flex items-center gap-1.5 flex-wrap">
                     <span>IBKR Quant AI Engine (Interactive Brokers)</span>
-                    <span class="text-[9px] px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30">기관급 표준 (Global #1)</span>
+                    <span id="benchIbkrBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30">기관급 차선책 🥈 (92점)</span>
                   </div>
-                  <div class="text-[9px] text-gray-400">전 세계 150개 거래소 직결 & 글로벌 헤지펀드 표준 퀀트 엔진</div>
+                  <div class="text-[9px] text-gray-400">자체 알고리즘: SmartRoutingSM 다크풀 + 오더북 불균형(OBI) + TWAP/VWAP 분할</div>
                 </div>
               </div>
               <div class="text-right font-mono">
-                <div class="text-cyan-400 font-bold text-xs">CAGR +42.1%</div>
-                <div class="text-[9px] text-gray-400">MDD -6.2% | 승률 64.5% | 샤프 2.18</div>
+                <div id="benchIbkrMetricTop" class="text-cyan-400 font-bold text-xs">판정: TWAP 분할매수 (85%)</div>
+                <div id="benchIbkrMetricSub" class="text-[9px] text-gray-400">지연 22ms | 슬리피지 0.01%</div>
               </div>
             </div>
 
-            <!-- Algorithm & Pros/Cons -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 pt-1 text-[10px]">
-              <div class="bg-gray-950/70 p-2 rounded-lg border border-gray-800/80">
-                <div class="text-cyan-300 font-bold mb-0.5 flex items-center gap-1">
-                  <span>⚙️ 핵심 알고리즘:</span>
-                </div>
-                <p class="text-gray-300 leading-tight">SmartRoutingSM 다크풀 최적화 + 오더북 불균형(Order Book Imbalance) 분석 + 통계적 차익거래</p>
+            <!-- Slack-Style Order Proposal Box for IBKR -->
+            <div class="bg-[#181b20] border border-cyan-500/30 rounded-xl p-2.5 space-y-2 text-[10px]">
+              <div class="flex items-center justify-between border-b border-gray-800 pb-1">
+                <span id="benchIbkrProposalTitle" class="font-bold text-cyan-300">📋 NVDA 주문 제안서 (IBKR 알고리즘 산출)</span>
+                <span class="text-[9px] font-mono text-gray-400">SmartRouting + TWAP</span>
               </div>
-              <div class="bg-gray-950/70 p-2 rounded-lg border border-gray-800/80">
-                <div class="text-cyan-300 font-bold mb-0.5 flex items-center gap-1">
-                  <span>⚖️ 장단점 (Pros & Cons):</span>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-2 font-mono">
+                <div>
+                  <div class="text-[9px] text-gray-400">진입 예정가 (다크풀)</div>
+                  <div id="benchIbkrEntry" class="text-white font-bold text-xs">$151.48</div>
                 </div>
-                <p class="text-gray-300 leading-tight">
-                  <span class="text-emerald-400 font-semibold">[장점]</span> 분할 주문(TWAP/VWAP)으로 슬리피지 0.01% 미만, 파생/선물 다변화<br/>
-                  <span class="text-rose-400 font-semibold">[단점]</span> TWS 게이트웨이 구동 오버헤드, 복잡한 레거시 소켓 API, 슬랙 연동 번거로움
-                </p>
+                <div>
+                  <div class="text-[9px] text-gray-400">추천 수량 / 분할</div>
+                  <div id="benchIbkrQty" class="text-white font-bold text-xs">9주 (3분할 TWAP)</div>
+                </div>
+                <div>
+                  <div class="text-[9px] text-gray-400">🪂 손절가 (SL)</div>
+                  <div id="benchIbkrSL" class="text-rose-400 font-bold text-xs">$149.50 (-1.3%)</div>
+                </div>
+                <div>
+                  <div class="text-[9px] text-gray-400">🎈 목표가 (TP)</div>
+                  <div id="benchIbkrTP" class="text-cyan-400 font-bold text-xs">$157.40 (+3.9%)</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 pt-1 border-t border-gray-800/80">
+                <div>
+                  <div class="text-emerald-400 font-bold">🟢 매수 핵심 요인 (OBI / DarkPool):</div>
+                  <div id="benchIbkrBull" class="text-gray-300 leading-tight">• 오더북 매수 잔량 불균형(+34%) ➔ 다크풀 유동성 선점 유리</div>
+                </div>
+                <div>
+                  <div class="text-rose-400 font-bold">🔴 리스크 검증 (TWAP):</div>
+                  <div id="benchIbkrRisk" class="text-gray-300 leading-tight">• 3분할 TWAP 실행으로 호가 충격 및 슬리피지 0.01% 미만 억제</div>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- Player 3: Charles Schwab Thinkorswim (Schwab TOS AI Suite) -->
-          <div class="bg-gray-900/80 rounded-xl p-3 border-l-4 border-amber-500 border-t border-r border-b border-gray-800 space-y-1.5">
-            <div class="flex items-center justify-between">
+          <div class="bg-gray-900/80 rounded-xl p-3 border-l-4 border-amber-500 border-t border-r border-b border-gray-800 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1">
               <div class="flex items-center gap-2">
                 <span class="text-base">📈</span>
                 <div>
-                  <div class="font-bold text-white text-[11px] flex items-center gap-1.5">
+                  <div class="font-bold text-white text-[11px] flex items-center gap-1.5 flex-wrap">
                     <span>Charles Schwab Thinkorswim (TOS AI)</span>
-                    <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">리테일 최상위 (Retail #1)</span>
+                    <span id="benchSchwabBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">리테일/보수적 🥉 (79점)</span>
                   </div>
-                  <div class="text-[9px] text-gray-400">북미 최대 증권사 기반 프로 트레이더용 종합 마켓 뎁스 분석 플랫폼</div>
+                  <div class="text-[9px] text-gray-400">자체 알고리즘: Level 2 호가창 뎁스 히트맵 + 내재변동성 스큐(IV Skew)</div>
                 </div>
               </div>
               <div class="text-right font-mono">
-                <div class="text-amber-400 font-bold text-xs">CAGR +31.2%</div>
-                <div class="text-[9px] text-gray-400">MDD -5.1% | 승률 71.0% | 샤프 1.95</div>
+                <div id="benchSchwabMetricTop" class="text-amber-400 font-bold text-xs">판정: 눌림목 대기 (71%)</div>
+                <div id="benchSchwabMetricSub" class="text-[9px] text-gray-400">지연 190ms | 슬리피지 0.09%</div>
               </div>
             </div>
 
-            <!-- Algorithm & Pros/Cons -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 pt-1 text-[10px]">
-              <div class="bg-gray-950/70 p-2 rounded-lg border border-gray-800/80">
-                <div class="text-amber-300 font-bold mb-0.5 flex items-center gap-1">
-                  <span>⚙️ 핵심 알고리즘:</span>
-                </div>
-                <p class="text-gray-300 leading-tight">호가창 뎁스 히트맵(Level 2 Book Depth) + 내재변동성 스큐(IV Skew) + ThinkScript 자동화</p>
+            <!-- Slack-Style Order Proposal Box for Schwab -->
+            <div class="bg-[#181b20] border border-amber-500/30 rounded-xl p-2.5 space-y-2 text-[10px]">
+              <div class="flex items-center justify-between border-b border-gray-800 pb-1">
+                <span id="benchSchwabProposalTitle" class="font-bold text-amber-300">📋 NVDA 주문 제안서 (Schwab 알고리즘 산출)</span>
+                <span class="text-[9px] font-mono text-gray-400">Level 2 + IV Skew</span>
               </div>
-              <div class="bg-gray-950/70 p-2 rounded-lg border border-gray-800/80">
-                <div class="text-amber-300 font-bold mb-0.5 flex items-center gap-1">
-                  <span>⚖️ 장단점 (Pros & Cons):</span>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-2 font-mono">
+                <div>
+                  <div class="text-[9px] text-gray-400">권장 지정가 (눌림목)</div>
+                  <div id="benchSchwabEntry" class="text-white font-bold text-xs">$151.10</div>
                 </div>
-                <p class="text-gray-300 leading-tight">
-                  <span class="text-emerald-400 font-semibold">[장점]</span> 최고 수준의 차트 지표 및 마켓 뎁스 시각화, 최고 자본 안정성, 높은 승률<br/>
-                  <span class="text-rose-400 font-semibold">[단점]</span> 헤드리스 API 제한(OAuth 토큰 주기적 만료), 초단타 체결 레이턴시(150~300ms)
-                </p>
+                <div>
+                  <div class="text-[9px] text-gray-400">추천 수량 / 보수적</div>
+                  <div id="benchSchwabQty" class="text-white font-bold text-xs">6주 (~$907)</div>
+                </div>
+                <div>
+                  <div class="text-[9px] text-gray-400">🪂 손절가 (SL)</div>
+                  <div id="benchSchwabSL" class="text-rose-400 font-bold text-xs">$148.83 (-1.5%)</div>
+                </div>
+                <div>
+                  <div class="text-[9px] text-gray-400">🎈 목표가 (TP)</div>
+                  <div id="benchSchwabTP" class="text-amber-400 font-bold text-xs">$154.90 (+2.5%)</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 pt-1 border-t border-gray-800/80">
+                <div>
+                  <div class="text-emerald-400 font-bold">🟢 매수 핵심 요인 (Level 2 / IV):</div>
+                  <div id="benchSchwabBull" class="text-gray-300 leading-tight">• $151.10 VWAP 하단 Level 2 두터운 매수벽(Bid Wall) 확인</div>
+                </div>
+                <div>
+                  <div class="text-rose-400 font-bold">🔴 리스크 검증 (IV / Latency):</div>
+                  <div id="benchSchwabRisk" class="text-gray-300 leading-tight">• $155.00 옵션 콜월 저항 & 190ms 지연 ➔ 추격 금지, 지정가 대기</div>
+                </div>
               </div>
             </div>
           </div>
@@ -1535,18 +1632,18 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
         symbol: 'NASDAQ:ANTHROPIC',
         name: 'ANTHROPIC',
         fullName: 'ANTHROPIC (신규 상장/관제 종목)',
-        price: '$88.52',
-        entryPrice: '$88.52',
+        price: '$122.80',
+        entryPrice: '$122.80',
         score: 82,
         rating: 'IPO SPEC BUY',
         ratingClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
         votes: { buy: 75, neutral: 15, sell: 10 },
-        qtyText: '14주 (~$1,239)',
-        qty: 14,
-        sl: '$84.98 (-4.0%)',
-        tp: '$95.60 (+8.0%)',
-        reason: '• 상장 초기 시초가 $88.52 지지 및 반등 수급 포착',
-        risk: '• 변동성 고려 지정가 손절 $84.98(-4.0%) 필수 준수'
+        qtyText: '10주 (~$1,228)',
+        qty: 10,
+        sl: '$117.89 (-4.0%)',
+        tp: '$132.62 (+8.0%)',
+        reason: '• 상장 초기 시초가 $122.80 지지 및 반등 수급 포착',
+        risk: '• 변동성 고려 지정가 손절 $117.89(-4.0%) 필수 준수'
       }
     };
 
@@ -1723,11 +1820,11 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
           2: '시초가 상향 돌파',
           3: '변동성 밴드 확장',
           4: '상장 수급 대거 집중',
-          5: '$88 지지선 확인',
+          5: '$122.80 지지선 확인',
           6: '체결속도 3.5배 폭발',
           7: 'Claude 3.7 기대감',
           8: '스펙 매수 제안',
-          9: '$84.98 손절 엄수',
+          9: '$117.89 손절 엄수',
           10: '안전벨트 OCO 승인'
         },
         debate1: '"신규 상장 직후 형성된 5분봉 RSI는 62.0으로 강한 초기 매수세가 감지됩니다."',
@@ -1740,9 +1837,9 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
         debate8Badge: '매수 확신도 82%',
         debate8: '"<b>상장 첫날의 강력한 모멘텀 플레이가 가능한 셋업입니다!</b> 비대칭 상방 잠재력이 충분하여 스펙성 매수를 제안합니다."',
         debate9Badge: '⚠️ 엄격한 리스크 안전벨트',
-        debate9: '"<b>가장 위험한 순간일 수 있습니다!</b> 현재가 $88.52 기준 변동성 급변 시 큰 손실이 발생할 수 있습니다. <b>손절선 $84.98(-4.0%)을 반드시 기계적 OCO로 전송해야 하며, 1센트의 미련도 두어서는 안 됩니다!</b>"',
+        debate9: '"<b>가장 위험한 순간일 수 있습니다!</b> 현재가 $122.80 기준 변동성 급변 시 큰 손실이 발생할 수 있습니다. <b>손절선 $117.89(-4.0%)을 반드시 기계적 OCO로 전송해야 하며, 1센트의 미련도 두어서는 안 됩니다!</b>"',
         debate10Badge: 'IPO 특별 결재판 전송',
-        debate10: '"스웜 최종 승인: <b>순확신도 82% (IPO SPEC BUY)</b>. 9번의 안전벨트 조항을 반영하여 <b>진입가 $88.52, 손절가 $84.98(-4.0%), 목표가 $95.60(+8.0%)</b> 브래킷 티켓을 슬랙으로 발송합니다."'
+        debate10: '"스웜 최종 승인: <b>순확신도 82% (IPO SPEC BUY)</b>. 9번의 안전벨트 조항을 반영하여 <b>진입가 $122.80, 손절가 $117.89(-4.0%), 목표가 $132.62(+8.0%)</b> 브래킷 티켓을 슬랙으로 발송합니다."'
       }
     };
 
@@ -1806,6 +1903,259 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
       if (b10) b10.textContent = d.debate10Badge;
     }
 
+    // --- 🏆 Dynamic Target-Specific Benchmarking Recommendations (Alpaca vs IBKR vs Schwab) ---
+    const tickerBenchmarks = {
+      'NVDA': {
+        topPick: '🏆 1순위 추천: Alpaca AI Swarm (96점)',
+        topPickClass: 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/40',
+        volatilityTag: '유동성: 최상 (Mega-Cap) | 슬리피지 위험: 극소',
+        rationale: '<b class="text-emerald-300">NVDA ($151.54)</b>는 호가 뎁스가 두껍고 5분봉 ORB 돌파 탄력이 강해, <b class="text-white">&lt;15ms 초저지연 OCO 브래킷</b>과 <b class="text-white">모바일 Slack 1탭 승인</b>이 결합된 <b class="text-emerald-300">Alpaca AI Swarm</b>이 가장 높은 체결 효율을 보입니다.',
+        alpaca: {
+          score: '96/100', badge: '추천 1순위 🏆 (96점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30',
+          action: '즉시 OCO 스나이핑', meta: '지연 12ms | 슬리피지 0.02%', top: '판정: STRONG BUY (88%)', sub: '지연 12ms | 슬리피지 0.02%',
+          entry: '$151.54', qty: '8주 (~$1,212)', sl: '$149.27 (-1.5%)', tp: '$156.84 (+3.5%)',
+          bull: '• 거래량 3.4배 폭발 + 5분봉 VWAP 돌파 지지',
+          risk: '• $155 저항선 고려 ➔ 1:2.5 손익비 OCO 브래킷 엄격 적용'
+        },
+        ibkr: {
+          score: '92/100', badge: '기관급 차선책 🥈 (92점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30',
+          action: '다크풀 TWAP 분할', meta: '지연 22ms | 슬리피지 0.01%', top: '판정: TWAP 분할매수 (85%)', sub: '지연 22ms | 슬리피지 0.01%',
+          entry: '$151.48', qty: '9주 (3분할 TWAP)', sl: '$149.50 (-1.3%)', tp: '$157.40 (+3.9%)',
+          bull: '• 오더북 매수 잔량 불균형(+34%) ➔ 다크풀 유동성 선점 유리',
+          risk: '• 3분할 TWAP 실행으로 호가 충격 및 슬리피지 0.01% 미만 억제'
+        },
+        schwab: {
+          score: '79/100', badge: '리테일/보수적 🥉 (79점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30',
+          action: 'Level 2 지지 확인', meta: '지연 190ms | 슬리피지 0.09%', top: '판정: 눌림목 대기 (71%)', sub: '지연 190ms | 슬리피지 0.09%',
+          entry: '$151.10', qty: '6주 (~$907)', sl: '$148.83 (-1.5%)', tp: '$154.90 (+2.5%)',
+          bull: '• $151.10 VWAP 하단 Level 2 두터운 매수벽(Bid Wall) 확인',
+          risk: '• $155.00 옵션 콜월 저항 & 190ms 지연 ➔ 추격 금지, 지정가 대기'
+        }
+      },
+      'ANTHROPIC': {
+        topPick: '🏆 1순위 추천: IBKR Quant Engine (94점) / Alpaca 차선 (91점)',
+        topPickClass: 'px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold text-[10px] border border-cyan-500/40',
+        volatilityTag: '변동성: 극고 (신규 상장/IPO) | 스프레드 주의',
+        rationale: '<b class="text-cyan-300">ANTHROPIC ($88.52)</b>는 신규 상장/고변동성 구간으로 호가 스프레드가 넓어질 수 있습니다. <b class="text-white">IBKR의 다크풀 SmartRouting + TWAP 3분할 알고리즘</b>이 슬리피지 방어(94점)에서 1위이며, 즉시 모바일 승인이 필요할 경우 <b class="text-emerald-300">Alpaca OCO 브래킷</b>(91점)이 유효합니다.',
+        alpaca: {
+          score: '91/100', badge: '모바일 스나이핑 🥈 (91점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30',
+          action: '지정가 OCO 스나이핑', meta: '지연 14ms | 슬리피지 0.08%', top: '판정: IPO SPEC BUY (82%)', sub: '지연 14ms | 슬리피지 0.08%',
+          entry: '$88.52', qty: '14주 (~$1,239)', sl: '$84.98 (-4.0%)', tp: '$95.60 (+8.0%)',
+          bull: '• 상장 초기 $88.52 시초가 지지 및 10인 스웜 순확신도 82% 포착',
+          risk: '• IPO 변동성 주의 ➔ 시장가 금지, 지정가 OCO 손절(-4.0%) 필수'
+        },
+        ibkr: {
+          score: '94/100', badge: 'IPO 슬리피지 방어 1위 🏆 (94점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40',
+          action: 'TWAP 3분할 다크풀', meta: '지연 24ms | 슬리피지 0.01%', top: '판정: TWAP 3분할 매수 (86%)', sub: '지연 24ms | 슬리피지 0.01%',
+          entry: '$88.35', qty: '15주 (3분할 TWAP)', sl: '$85.40 (-3.3%)', tp: '$96.10 (+8.8%)',
+          bull: '• IPO 초기 오더북 매수 불균형(+31%) 및 다크풀 기관 유입 감지',
+          risk: '• 와이드 스프레드 방어 ➔ SmartRouting 3분할 TWAP로 슬리피지 0.01% 억제'
+        },
+        schwab: {
+          score: '74/100', badge: '보수적 눌림목 대기 🥉 (74점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30',
+          action: '$87.20 눌림목 대기', meta: '지연 210ms | 슬리피지 0.18%', top: '판정: 보수적 대기 (68%)', sub: '지연 210ms | 슬리피지 0.18%',
+          entry: '$87.20', qty: '10주 (~$872)', sl: '$84.58 (-3.0%)', tp: '$93.30 (+7.0%)',
+          bull: '• $87.20 구간 Level 2 초기 매수 뎁스(Bid Wall) 지지 확인',
+          risk: '• $89.50 매물벽 & IV 스큐 과열, 210ms 지연 ➔ 추격 금지, 눌림목 대기'
+        }
+      },
+      'TSLA': {
+        topPick: '🏆 1순위 추천: Alpaca AI Swarm (91점)',
+        topPickClass: 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/40',
+        volatilityTag: '변동성: 높음 (ATR 3.8%) | 동적 손절 필수',
+        rationale: '<b class="text-emerald-300">TSLA ($373.59)</b>는 변동성(ATR 3.8%)이 크고 FSD 모멘텀에 따른 급등락이 잦아, <b class="text-white">ATR 동적 손절(-2.4%)을 자동 연동한 Alpaca OCO 브래킷</b>이 휩소 털림을 막으면서 돌파 수익을 취하기에 가장 적합합니다.',
+        alpaca: {
+          score: '91/100', badge: '추천 1순위 🏆 (91점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30',
+          action: 'ATR 연동 OCO 돌파', meta: '지연 13ms | 슬리피지 0.04%', top: '판정: BUY (79%)', sub: '지연 13ms | 슬리피지 0.04%',
+          entry: '$373.59', qty: '3주 (~$1,121)', sl: '$364.62 (-2.4%)', tp: '$396.01 (+6.0%)',
+          bull: '• FSD v13 기대 수급(RVOL 2.4x) + 5분봉 고가 상방 돌파',
+          risk: '• ATR 3.8% 고변동성 연동 동적 손절(-2.4%) ➔ 장중 휩소 털림 방지'
+        },
+        ibkr: {
+          score: '89/100', badge: '기관급 차선책 🥈 (89점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30',
+          action: 'VWAP 연동 분할', meta: '지연 23ms | 슬리피지 0.02%', top: '판정: VWAP 분할 (77%)', sub: '지연 23ms | 슬리피지 0.02%',
+          entry: '$373.20', qty: '3주 (2분할 VWAP)', sl: '$365.70 (-2.0%)', tp: '$395.60 (+6.0%)',
+          bull: '• VWAP 지지 구간 오더북 매수 잔량 우위(+22%) 포착',
+          risk: '• $378 전일 고점 매물대 돌파 시 분할 체결로 평균단가 최적화'
+        },
+        schwab: {
+          score: '76/100', badge: '옵션 IV 연동 🥉 (76점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30',
+          action: '콜옵션 스큐 확인', meta: '지연 195ms | 슬리피지 0.11%', top: '판정: 뎁스 확인 (69%)', sub: '지연 195ms | 슬리피지 0.11%',
+          entry: '$370.50', qty: '2주 (~$741)', sl: '$362.00 (-2.3%)', tp: '$389.00 (+5.0%)',
+          bull: '• $370.50 구간 Level 2 호가창 매수 뎁스 지지 확인',
+          risk: '• 단기 콜옵션 IV 스큐 과열 ➔ 시초가 추격 자제 및 지지선 대기'
+        }
+      },
+      'AMD': {
+        topPick: '🏆 1순위 추천: Alpaca AI Swarm (89점)',
+        topPickClass: 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/40',
+        volatilityTag: '변동성: 중상 (ATR 3.2%) | 볼린저 확장',
+        rationale: '<b class="text-emerald-300">AMD ($483.65)</b>는 볼린저밴드 상단 확장 초입 구간으로, <b class="text-white">1:2.5 비대칭 손익비 OCO 브래킷</b>을 즉각 배치하는 <b class="text-emerald-300">Alpaca AI Swarm</b>이 유리합니다.',
+        alpaca: {
+          score: '89/100', badge: '추천 1순위 🏆 (89점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30',
+          action: 'OCO 브래킷 매수', meta: '지연 13ms | 슬리피지 0.03%', top: '판정: BUY (76%)', sub: '지연 13ms | 슬리피지 0.03%',
+          entry: '$483.65', qty: '3주 (~$1,451)', sl: '$473.01 (-2.2%)', tp: '$510.25 (+5.5%)',
+          bull: '• MI350 가속기 수주 기대(RVOL 2.1x) + 볼린저밴드 상단 확장',
+          risk: '• ATR 3.2% 연동 동적 손절(-2.2%) ➔ 1:2.5 비대칭 손익비 확보'
+        },
+        ibkr: {
+          score: '87/100', badge: '기관급 차선책 🥈 (87점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30',
+          action: '다크풀 지정가', meta: '지연 24ms | 슬리피지 0.01%', top: '판정: 다크풀 지정가 (75%)', sub: '지연 24ms | 슬리피지 0.01%',
+          entry: '$483.20', qty: '3주 (TWAP 분할)', sl: '$473.50 (-2.0%)', tp: '$509.80 (+5.5%)',
+          bull: '• 단기 이평선 저항 돌파 구간 다크풀 순매수 유입 확인',
+          risk: '• 호가 스프레드 0.01% 미만 방어 체결 및 이평선 이탈 시 청산'
+        },
+        schwab: {
+          score: '75/100', badge: '보수적 관망 🥉 (75점)', badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30',
+          action: '저항 돌파 확인', meta: '지연 200ms | 슬리피지 0.10%', top: '판정: 돌파 확인 대기 (68%)', sub: '지연 200ms | 슬리피지 0.10%',
+          entry: '$480.50', qty: '2주 (~$961)', sl: '$471.00 (-2.0%)', tp: '$504.50 (+5.0%)',
+          bull: '• $480.50 지지선 Level 2 호가 잔량 두터움 확인',
+          risk: '• $488.00 상단 매물벽 소진 확인 후 보수적 지정가 진입 권장'
+        }
+      }
+    };
+
+    function syncBenchTarget(p) {
+      const name = p.name || 'NVDA';
+      const entry = p.entryPrice || p.price || '$100.00';
+      const numP = parseFloat(entry.replace(/[^0-9.]/g, '')) || 100;
+
+      // Use predefined benchmark profile or generate custom one dynamically
+      let b = tickerBenchmarks[name];
+      if (!b) {
+        const isHold = p.score < 70;
+        const ibkrEntry = '$' + (numP * 0.9985).toFixed(2);
+        const ibkrSL = '$' + (numP * 0.986).toFixed(2) + ' (-1.4%)';
+        const ibkrTP = '$' + (numP * 1.038).toFixed(2) + ' (+3.8%)';
+        const schwabEntry = '$' + (numP * 0.992).toFixed(2);
+        const schwabSL = '$' + (numP * 0.978).toFixed(2) + ' (-1.4%)';
+        const schwabTP = '$' + (numP * 1.022).toFixed(2) + ' (+3.0%)';
+        const schwabQty = Math.max(1, Math.floor(p.qty * 0.7));
+
+        b = {
+          topPick: isHold ? '⚠️ 권장: 관망 / 보수적 지정가 (Schwab 82점)' : '🏆 1순위 추천: Alpaca AI Swarm (90점)',
+          topPickClass: isHold ? 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px] border border-amber-500/40' : 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/40',
+          volatilityTag: isHold ? '수급/모멘텀 중립 | 추격 매수 주의' : '실시간 감시 타겟 | 지정가 OCO 권장',
+          rationale: isHold
+            ? `<b class="text-amber-300">${name} (${entry})</b>는 현재 AI 스웜 합의 점수(${p.score}%)가 진입 임계치(75%) 미만입니다. 추격 매수보다 <b class="text-white">Schwab Level 2 호가 지지 확인</b> 또는 관망을 권장합니다.`
+            : `<b class="text-emerald-300">${name} (${entry})</b>에 대해 <b class="text-white">Alpaca 10인 스웜 OCO 브래킷</b>(${p.sl} / ${p.tp})이 가장 빠르고 직관적인 1탭 승인 체결을 제공합니다.`,
+          alpaca: {
+            score: isHold ? '68/100' : '90/100',
+            badge: isHold ? '관망 권고 ⏸️ (68점)' : '추천 1순위 🏆 (90점)',
+            badgeClass: isHold ? 'text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30' : 'text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30',
+            action: isHold ? '신호 대기 (HOLD)' : '지정가 OCO 스나이핑',
+            meta: '지연 13ms | 슬리피지 0.04%',
+            top: `판정: ${p.rating} (${p.score}%)`,
+            sub: '지연 13ms | 슬리피지 0.04%',
+            entry: entry,
+            qty: p.qtyText || `${p.qty}주`,
+            sl: p.sl,
+            tp: p.tp,
+            bull: p.reason,
+            risk: p.risk
+          },
+          ibkr: {
+            score: isHold ? '71/100' : '88/100',
+            badge: '다크풀/TWAP 🥈',
+            badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30',
+            action: isHold ? '오더북 관망' : 'TWAP 분할 매수',
+            meta: '지연 24ms | 슬리피지 0.01%',
+            top: `판정: ${isHold ? '관망 (OBI 중립)' : 'TWAP 분할 (84%)'}`,
+            sub: '지연 24ms | 슬리피지 0.01%',
+            entry: ibkrEntry,
+            qty: `${p.qty}주 (3분할 TWAP)`,
+            sl: ibkrSL,
+            tp: ibkrTP,
+            bull: `• ${name} 오더북 불균형(OBI) 스캔 ➔ 다크풀 유동성 선점 가능`,
+            risk: `• 3분할 TWAP 실행으로 호가 충격 및 슬리피지 0.01% 미만 억제`
+          },
+          schwab: {
+            score: isHold ? '82/100' : '75/100',
+            badge: isHold ? '지지선 검증 최적 🏆 (82점)' : 'Level 2 대기 🥉 (75점)',
+            badgeClass: 'text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30',
+            action: 'Level 2 매물대 대기',
+            meta: '지연 195ms | 슬리피지 0.09%',
+            top: `판정: 뎁스 지지 확인`,
+            sub: '지연 195ms | 슬리피지 0.09%',
+            entry: schwabEntry,
+            qty: `${schwabQty}주 (~$${Math.round(schwabQty * numP * 0.992).toLocaleString()})`,
+            sl: schwabSL,
+            tp: schwabTP,
+            bull: `• ${schwabEntry} 하단 Level 2 호가창 두터운 매수 뎁스 확인`,
+            risk: `• 추격 매수 금지 ➔ 하단 지지선 지정가 대기 및 보수적 70% 비중`
+          }
+        };
+      }
+
+      // Update Header & Pre-Approval Box
+      const activeBadge = document.getElementById('benchActiveTargetBadge');
+      if (activeBadge) activeBadge.textContent = `타겟: ${name} (${entry})`;
+
+      const topPickEl = document.getElementById('benchTopEnginePick');
+      if (topPickEl) {
+        topPickEl.textContent = b.topPick;
+        topPickEl.className = b.topPickClass;
+      }
+
+      const volTagEl = document.getElementById('benchTargetVolatilityTag');
+      if (volTagEl) volTagEl.textContent = b.volatilityTag;
+
+      const ratEl = document.getElementById('benchTopEngineRationale');
+      if (ratEl) ratEl.innerHTML = b.rationale;
+
+      // Update 3-Column Pre-Approval Comparison Strip
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+      setTxt('compAlpacaScore', b.alpaca.score);
+      setTxt('compAlpacaAction', b.alpaca.action);
+      setTxt('compAlpacaMeta', b.alpaca.meta);
+
+      setTxt('compIbkrScore', b.ibkr.score);
+      setTxt('compIbkrAction', b.ibkr.action);
+      setTxt('compIbkrMeta', b.ibkr.meta);
+
+      setTxt('compSchwabScore', b.schwab.score);
+      setTxt('compSchwabAction', b.schwab.action);
+      setTxt('compSchwabMeta', b.schwab.meta);
+
+      // Update Player Cards & Order Proposal Boxes
+      const bAlp = document.getElementById('benchAlpacaBadge');
+      if (bAlp) { bAlp.textContent = b.alpaca.badge; bAlp.className = b.alpaca.badgeClass; }
+      setTxt('benchAlpacaMetricTop', b.alpaca.top);
+      setTxt('benchAlpacaMetricSub', b.alpaca.sub);
+      setTxt('benchAlpacaProposalTitle', `📋 ${name} 주문 제안서 (Alpaca 알고리즘 산출)`);
+      setTxt('benchAlpacaEntry', b.alpaca.entry);
+      setTxt('benchAlpacaQty', b.alpaca.qty);
+      setTxt('benchAlpacaSL', b.alpaca.sl);
+      setTxt('benchAlpacaTP', b.alpaca.tp);
+      setTxt('benchAlpacaBull', b.alpaca.bull);
+      setTxt('benchAlpacaRisk', b.alpaca.risk);
+
+      const bIbk = document.getElementById('benchIbkrBadge');
+      if (bIbk) { bIbk.textContent = b.ibkr.badge; bIbk.className = b.ibkr.badgeClass; }
+      setTxt('benchIbkrMetricTop', b.ibkr.top);
+      setTxt('benchIbkrMetricSub', b.ibkr.sub);
+      setTxt('benchIbkrProposalTitle', `📋 ${name} 주문 제안서 (IBKR 알고리즘 산출)`);
+      setTxt('benchIbkrEntry', b.ibkr.entry);
+      setTxt('benchIbkrQty', b.ibkr.qty);
+      setTxt('benchIbkrSL', b.ibkr.sl);
+      setTxt('benchIbkrTP', b.ibkr.tp);
+      setTxt('benchIbkrBull', b.ibkr.bull);
+      setTxt('benchIbkrRisk', b.ibkr.risk);
+
+      const bSch = document.getElementById('benchSchwabBadge');
+      if (bSch) { bSch.textContent = b.schwab.badge; bSch.className = b.schwab.badgeClass; }
+      setTxt('benchSchwabMetricTop', b.schwab.top);
+      setTxt('benchSchwabMetricSub', b.schwab.sub);
+      setTxt('benchSchwabProposalTitle', `📋 ${name} 주문 제안서 (Schwab 알고리즘 산출)`);
+      setTxt('benchSchwabEntry', b.schwab.entry);
+      setTxt('benchSchwabQty', b.schwab.qty);
+      setTxt('benchSchwabSL', b.schwab.sl);
+      setTxt('benchSchwabTP', b.schwab.tp);
+      setTxt('benchSchwabBull', b.schwab.bull);
+      setTxt('benchSchwabRisk', b.schwab.risk);
+    }
+
     let currentProfile = tickerProfiles['NVDA'];
 
     function syncTickerToAllPanels(p) {
@@ -1813,6 +2163,9 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
 
       // Sync Debate stream & 10 Agents matrix
       syncDebateStream(p.name);
+
+      // Sync Top 3 Benchmarking Target Comparative Analysis
+      syncBenchTarget(p);
 
       // 1. Chart widget iframe & header badges
       const iframe = document.getElementById('tradingviewChartIframe');
@@ -1829,6 +2182,9 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
 
       const priceEl = document.getElementById('livePriceTicker');
       if (priceEl) priceEl.textContent = p.price;
+
+      const syncInput = document.getElementById('syncPriceInput');
+      if (syncInput) syncInput.value = parseFloat(String(p.price).replace(/[^0-9.]/g, '')) || '';
 
       // 2. 10-Agent Swarm Consensus Card
       const targetNameEl = document.getElementById('consensusTargetName');
@@ -1989,6 +2345,40 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
         btn.disabled = false;
         btn.innerHTML = '<span>⚡ 신호 발송 다시 보기</span>';
       }, 4500);
+    }
+
+    function syncAllPricesFromInput() {
+      const input = document.getElementById('syncPriceInput');
+      const numP = parseFloat(input && input.value);
+      if (!numP || numP <= 0) return;
+
+      const isIPO = currentProfile.name === 'ANTHROPIC';
+      const slPct = isIPO ? 0.04 : 0.015;
+      const tpPct = isIPO ? 0.08 : 0.035;
+      const fmtPrice = '$' + numP.toFixed(2);
+      const calcQty = Math.max(1, Math.floor(1250 / numP));
+      const calcTot = Math.round(calcQty * numP).toLocaleString();
+      const slVal = (numP * (1 - slPct)).toFixed(2);
+      const tpVal = (numP * (1 + tpPct)).toFixed(2);
+
+      const updated = {
+        ...currentProfile,
+        price: fmtPrice,
+        entryPrice: fmtPrice,
+        qty: calcQty,
+        qtyText: `${calcQty}주 (~$${calcTot})`,
+        sl: `$${slVal} (-${(slPct * 100).toFixed(1)}%)`,
+        tp: `$${tpVal} (+${(tpPct * 100).toFixed(1)}%)`,
+        reason: `• ${currentProfile.name} 현재가 ${fmtPrice} 기준 스웜 수급 동기화`,
+        risk: `• 변동성 고려 지정가 손절 $${slVal}(-${(slPct * 100).toFixed(1)}%) 필수 준수`
+      };
+      if (tickerProfiles[currentProfile.name]) {
+        tickerProfiles[currentProfile.name] = updated;
+      }
+      syncTickerToAllPanels(updated);
+      if (typeof addLog === 'function') {
+        addLog(`💲 [가격 전체 동기화] ${updated.name} 기준가 ${fmtPrice} | ${updated.qtyText} | SL ${updated.sl} | TP ${updated.tp}`, 'text-emerald-400 font-bold');
+      }
     }
 
     function switchChartTicker(symbol, name, price, score, rank) {
