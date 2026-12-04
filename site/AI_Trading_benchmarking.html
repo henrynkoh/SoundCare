@@ -2347,10 +2347,8 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
       }, 4500);
     }
 
-    function syncAllPricesFromInput() {
-      const input = document.getElementById('syncPriceInput');
-      const numP = parseFloat(input && input.value);
-      if (!numP || numP <= 0) return;
+    function applyPriceToCurrentProfile(numP, sourceLabel) {
+      if (!numP || numP <= 0 || !currentProfile) return;
 
       const isIPO = currentProfile.name === 'ANTHROPIC';
       const slPct = isIPO ? 0.04 : 0.015;
@@ -2376,8 +2374,30 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
         tickerProfiles[currentProfile.name] = updated;
       }
       syncTickerToAllPanels(updated);
-      if (typeof addLog === 'function') {
-        addLog(`💲 [가격 전체 동기화] ${updated.name} 기준가 ${fmtPrice} | ${updated.qtyText} | SL ${updated.sl} | TP ${updated.tp}`, 'text-emerald-400 font-bold');
+      if (typeof addLog === 'function' && sourceLabel !== 'SILENT_POLL') {
+        addLog(`💲 [${sourceLabel || '가격 동기화'}] ${updated.name} 기준가 ${fmtPrice} | ${updated.qtyText} | SL ${updated.sl} | TP ${updated.tp}`, 'text-emerald-400 font-bold');
+      }
+    }
+
+    function syncAllPricesFromInput() {
+      const input = document.getElementById('syncPriceInput');
+      const numP = parseFloat(input && input.value);
+      applyPriceToCurrentProfile(numP, '수동 전체 동기화');
+    }
+
+    async function fetchAndSyncLivePrice(tickerName, isPoll) {
+      const sym = (tickerName || (currentProfile && currentProfile.name) || 'NVDA').split(':').pop().trim();
+      if (!sym) return;
+      try {
+        const res = await fetch(`/api/quote?symbol=${encodeURIComponent(sym)}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const liveNum = parseFloat(data && data.price);
+        if (liveNum > 0 && currentProfile && currentProfile.name === sym) {
+          applyPriceToCurrentProfile(liveNum, isPoll ? 'SILENT_POLL' : '실시간 자동 동기화');
+        }
+      } catch (_err) {
+        // Fallback silently to profile price when offline or opened via file://
       }
     }
 
@@ -2425,6 +2445,7 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
       };
 
       syncTickerToAllPanels(profile);
+      fetchAndSyncLivePrice(profile.name, false);
     }
 
     function submitManualTicker() {
@@ -2454,12 +2475,13 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
 
       // Generate dynamic profile for manual ticker
       const isAnthropic = raw.includes('ANTHROPIC');
-      let basePrice = isAnthropic ? 88.52 : 100.00;
+      let basePrice = isAnthropic ? 122.80 : 100.00;
       
-      // Parse optional price if user entered e.g. "ANTHROPIC 88.04"
+      // Parse optional price if user entered e.g. "ANTHROPIC 122.80"
       const parts = raw.split(/\s+/);
       let parsedName = parts[0];
-      if (parts.length > 1 && !isNaN(parseFloat(parts[1]))) {
+      const hasExplicitPrice = parts.length > 1 && !isNaN(parseFloat(parts[1]));
+      if (hasExplicitPrice) {
         basePrice = parseFloat(parts[1]);
       }
       
@@ -2488,12 +2510,17 @@ https://henrynkoh.github.io/ai-trading-dashboard/`;
       };
 
       syncTickerToAllPanels(customProfile);
+      if (!hasExplicitPrice) {
+        fetchAndSyncLivePrice(parsedName, false);
+      }
       inputEl.value = '';
     }
 
-    // Start live clock ticking
+    // Start live clock ticking & automatic real-time price sync (on load + every 30s)
     nyClockTimer = setInterval(updateLiveClock, 1000);
     updateLiveClock();
+    fetchAndSyncLivePrice(currentProfile.name, false);
+    setInterval(() => fetchAndSyncLivePrice(currentProfile && currentProfile.name, true), 30000);
   </script>
 </body>
 </html>
